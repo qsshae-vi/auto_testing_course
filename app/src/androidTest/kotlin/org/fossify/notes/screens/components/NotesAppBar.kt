@@ -14,10 +14,18 @@ object NotesAppBar {
         withId(R.id.open_note)
     }
 
-    fun openMenu() {
-        openActionBarOverflowOrOptionsMenu(
-            InstrumentationRegistry.getInstrumentation().targetContext
+    private val moreOptionsButton = KView {
+        // с учётом языка приложения ссылаемся на библиотечный ресурс
+        withContentDescription(
+            androidx.appcompat.R.string.abc_action_menu_overflow_description
         )
+    }
+
+    fun openMenu() {
+        moreOptionsButton {
+            isDisplayed()
+            click()
+        }
     }
     val renameNoteAction = KView {
         withText(R.string.rename_note)   // поиск по тексту, тк внутри меню (три точки)
