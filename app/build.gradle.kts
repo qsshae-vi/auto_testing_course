@@ -40,6 +40,8 @@ android {
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
+        testInstrumentationRunner =
+            "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -147,4 +149,10 @@ dependencies {
     implementation(libs.bundles.room)
     ksp(libs.androidx.room.compiler)
     detektPlugins(libs.compose.detekt)
+
+    androidTestImplementation(
+        "com.kaspersky.android-components:kaspresso:1.6.1"
+    )
+    androidTestImplementation("androidx.test.ext:junit-ktx:1.3.0")
+    androidTestImplementation("com.kaspersky.android-components:kaspresso-allure-support:1.5.5")
 }
