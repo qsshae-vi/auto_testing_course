@@ -1,53 +1,104 @@
-# Автоматизированное тестирование - VK Education
+# Домашнее задание. Автотесты для мобильного приложения на Android
 
-Репозиторий с домашними заданиями по курсу автоматизированного тестирования от [VK Education](https://education.vk.company/curriculum/program/discipline/3230/).
+Тестирование open-source Android-приложения [Fossify Notes](https://github.com/FossifyOrg/Notes) с использованием **Kotlin и Kaspresso**. Для запуска тестов на эмуляторе настроен **GitHub Actions**.
 
 ## Технологии
 
-- **Java 17** - язык программирования
-- **Maven** - сборка проекта и управление зависимостями
-- **JUnit 5** - организация и выполнение тестов
-- **REST Assured** - автоматизированное тестирование REST API
-- **Playwright Java** - автоматизированное UI-тестирование
-- **Allure Report** - формирование отчётов о результатах тестирования
+- Kotlin
+- JUnit 4
+- Kaspresso
+- UI Automator
 
-## Домашние задания
+## Подготовка окружения
 
-Каждая домашняя работа выполняется в отдельной ветке репозитория с последующим созданием Pull Request для проверки.
+Для локального запуска тестов необходимы Android Studio, JDK 17 и Android SDK.
 
-| Ветка | Содержание |
-|---|---|
-| `homework-4` | Автоматизированное тестирование REST API с использованием REST Assured |
-| `homework-5` | UI-автотесты функциональности создания публикаций в Одноклассниках с использованием Playwright и JUnit 5 |
-| `homework-6` | Рефакторинг UI-автотестов с применением паттернов проектирования |
-| `homework-7` | Оптимизация использованных локаторов |
+**1. Клонировать репозиторий и перейти в папку проекта**
 
-Подробное описание, структура проекта и инструкции по запуску приведены в `README.md` соответствующих веток.
+```powershell
+git clone --branch android-tests https://github.com/qsshae-vi/auto_testing_course.git
+```
 
-## UI-тестирование
+**2. Открыть проект в Android Studio**
 
-Для практических заданий по UI-автоматизации используется социальная сеть [Одноклассники](https://ok.ru/).
+Через **File → Open** выбрать корневую папку проекта и дождаться завершения синхронизации Gradle.
 
-Тестовые сценарии включают проверку страницы группы, взаимодействие с редактором публикаций, создание и удаление текстовых тем, а также работу с сохранёнными черновиками.
+**3. Запустить эмулятор**
 
-В ходе развития проекта применяются Page Object, Page Component, Loadable Component, Value Object, Chain of Invocations, Data Provider и Facade.
+В **Device Manager** создать и запустить виртуальное устройство. Для локального тестирования и запуска в CI использовался Android 11 (API 30).
 
 ## Запуск тестов
 
-Для выполнения заданий необходимы JDK 17 и Maven.
+Для запуска всех тестов в терминале Android Studio из корня проекта выполнить команду
 
-Перейти в ветку соответствующего домашнего задания и выполнить:
-
-```bash
-mvn clean test
+```powershell
+.\gradlew.bat :app:connectedFossDebugAndroidTest
 ```
 
-Для формирования и просмотра отчёта Allure:
+Для запуска отдельного теста открыть [NotesTest.kt](app/src/androidTest/kotlin/org/fossify/notes/tests/NotesTest.kt) и нажать кнопку запуска рядом с соответствующим методом.
 
-```bash
-mvn allure:serve
+## Реализованные тесты
+
+1. Открытие редактора текстовой заметки через кнопку создания на верхней панели;
+2. Ввод и отображение текста в редакторе;
+3. Проверка наличия созданной заметки в списке по её названию;
+4. Создание заметки по кнопке из списка заметок.
+5. Переименование заметки;
+6. Попытка создания заметки с пустым названием;
+7. Проверка сохранности введённого текста после открытия и закрытия шторки уведомлений.
+
+## Структура проекта
+
+```text
+app/src/androidTest/kotlin/org/fossify/notes/
+├── screens/
+│   ├── components/
+│   │   └── NotesAppBar.kt
+│   ├── NewNoteDialogScreen.kt
+│   ├── NoteEditorScreen.kt
+│   ├── NotesScreen.kt
+│   ├── OpenNoteDialogScreen.kt
+│   └── RenameNoteTitleDialogScreen.kt
+├── tests/
+│   └── NotesTest.kt
+└── utils/
+    └── TestData.kt
 ```
 
-Для UI-тестов требуется предварительная настройка авторизации. Подробная инструкция с использованием Playwright Codegen представлена в README соответствующих домашних заданий.
+## Скриншоты, логи и обработка прерываний
 
-**Курс:** [VK Education](https://education.vk.company/curriculum/program/discipline/3230/)
+На ключевых этапах выполнения тестов создаются скриншоты с помощью `device.screenshots.take()`. После локального запуска их можно найти через **Device Explorer** на эмуляторе в папке
+
+```text
+/sdcard/Documents/screenshots/org.fossify.notes.tests.NotesTest/
+```
+
+Для логирования используется `testLogger.i()`. Чтобы посмотреть сообщения из тестов, в **Logcat** указать фильтр `tag:KASPRESSO_TEST`.
+
+В тесте `shouldKeepTextAfterNotificationInterruption()` с помощью UI Automator открывается шторка уведомлений. После её закрытия текст в редакторе сравнивается с текстом, введённым до прерывания.
+
+## Запуск в CI
+
+При каждом `push` в ветку `android-tests` автоматически запускается [Android Tests](.github/workflows/android-tests.yml). GitHub Actions подготавливает окружение, запускает эмулятор Android 11 (API 30) и выполняет задачу `:app:connectedFossDebugAndroidTest`.
+
+Ход выполнения можно посмотреть во вкладке [Actions → Android Tests](https://github.com/qsshae-vi/auto_testing_course/actions/workflows/android-tests.yml).
+
+## Отчётность
+
+**После локального запуска** открыть в браузере файл
+
+```text
+app/build/reports/androidTests/connected/debug/flavors/foss/index.html
+```
+
+**После запуска в CI** открыть нужный запуск в GitHub Actions, в разделе **Artifacts** скачать архив `test-reports` и распаковать его целиком. В архиве сохраняются HTML- и XML-отчёты Gradle. Для просмотра результатов в браузере открыть файл
+
+```text
+reports/androidTests/connected/debug/flavors/foss/index.html
+```
+
+## Исходное приложение
+
+Добавлено первым коммитом текущей ветки. Последующие коммиты содержат изменения, внесённые в рамках выполнения домашнего задания.
+Разработчики приложения - [Fossify](https://github.com/FossifyOrg). [Оригинальное описание приложения](README-Fossify.md) и [лицензия GNU GPL v3](LICENSE) сохранены в репозитории. 
+
